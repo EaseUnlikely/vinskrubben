@@ -1,7 +1,0 @@
-Tredjepartsbibliotek i den här mappen
-
-msal/            @azure/msal-browser 5.32   MIT          msal/LICENSE
-tesseract/       tesseract.js 7             Apache-2.0   tesseract/LICENSE.md
-tesseract-core/  tesseract.js-core 7        Apache-2.0   tesseract-core/LICENSE
-tessdata/        @tesseract.js-data swe+eng MIT enligt paketet; språkdata från tesseract-ocr/tessdata_best, Apache-2.0
-pdfjs/           pdfjs-dist 6 (legacy)      Apache-2.0   pdfjs/LICENSE, samt licenser i wasm/, standard_fonts/ och iccs/
