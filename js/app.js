@@ -1,5 +1,5 @@
 // Startar appen och binder ihop sidor, lagring och inloggning.
-import { clientId, rotmapp } from "../config.js";
+import { clientId } from "../config.js";
 import { h, ikon, knapp, meddela, felmeddelande } from "./dom.js";
 import { t, lyssna, andrat, valjLagring, lasFranEnheten, lasOm, lasInkorg, raknaInkorg } from "./tillstand.js";
 import { startaNavigering, ersatt, ga, uppdateraSida, lank } from "./navigering.js";
@@ -180,7 +180,7 @@ async function starta() {
   startplats.append(skapaStart(loggaIn));
   if (clientId) {
     const { skapaOneDrive } = await import("./store/onedrive.js");
-    valjLagring(skapaOneDrive({ rotmapp, hamtaToken: async (fornya) => { if (!auth) await kopplaOneDrive(); if (!auth) { const { IngenKontakt } = await import("./store/fel.js"); throw new IngenKontakt(); } return auth.hamtaToken(fornya); } }));
+    valjLagring(skapaOneDrive({ hamtaToken: async (fornya) => { if (!auth) await kopplaOneDrive(); if (!auth) { const { IngenKontakt } = await import("./store/fel.js"); throw new IngenKontakt(); } return auth.hamtaToken(fornya); } }));
   } else {
     const { skapaLokal } = await import("./store/local.js");
     valjLagring(skapaLokal());

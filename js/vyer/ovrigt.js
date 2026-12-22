@@ -32,7 +32,7 @@ export function oppnaLaggTill() {
 export function visaInkorg() {
   const kropp = h("div");
   const uppdatera = ikonknapp("uppdatera", "Läs om inkorgen", () => hamta());
-  const el = h("section", sidhuvud("Inkorg", uppdatera), h("p.svag", "Filer som ligger i OneDrive-mappen men ännu inte hör till någon post."), kropp);
+  const el = h("section", sidhuvud("Inkorg", uppdatera), h("p.svag", "Filer som ligger i appens mapp i OneDrive men ännu inte hör till någon post."), kropp);
   async function hamta() {
     uppdatera.disabled = true;
     if (!t.inkorg) kropp.replaceChildren(h("p.laddar", { role: "status" }, "Letar efter nya filer…"));
@@ -44,7 +44,7 @@ export function visaInkorg() {
     if (!t.inkorg) return;
     const dolda = t.index.ignored;
     kropp.replaceChildren(
-      t.inkorg.length ? h("ul.lista.filista", t.inkorg.slice(0, visat).map(rad)) : tomruta("bock", "Inkorgen är tom", "Lägg filer i mappen Vinskrubben i OneDrive så dyker de upp här."),
+      t.inkorg.length ? h("ul.lista.filista", t.inkorg.slice(0, visat).map(rad)) : tomruta("bock", "Inkorgen är tom", "Lägg filer i appens mapp i OneDrive, Appar/Vinskrubben, så dyker de upp här."),
       ...(t.inkorg.length > visat ? [knapp(`Visa fler (${t.inkorg.length - visat} kvar)`, () => { visat += 60; rita(); })] : []),
       ...(dolda.length ? [h("details.ruta", h("summary", h("h2", `Dolda filer (${dolda.length})`)), h("ul.lista", dolda.map((s) => h("li.filrad", h("div", h("strong", filnamn(s)), h("small", mappnamn(s))), knapp("Visa igen", () => kor(() => andra((i) => { i.ignored = i.ignored.filter((x) => x !== s); })), { klass: "liten" })))))] : []));
   }
@@ -116,7 +116,7 @@ export function visaInstallningar({ konto, loggaUt, loggaIn }) {
           knapp("Ta bort kopian", async () => { if (await fraga("Ta bort kopian?", "Den går inte att få tillbaka.", "Ta bort", { farlig: true })) await kastaReserv(); }))),
       borttagna.length > 0 && h("details.ruta", h("summary", h("h2", `Borttagna poster (${borttagna.length})`)), h("ul.lista", borttagna.slice(0, 100).map((p) => h("li.filrad", h("div", h("strong", p.title), h("small", KATEGORIER[p.category].namn)), knapp("Återställ", () => kor(() => andraPost(p.id, (x) => { x.deleted = false; }), { klart: "Posten är tillbaka." }), { klass: "liten" }))))),
       h("section.ruta", h("h2", "Konto"), t.store?.namn === "local" ? h("p", "Appen kör mot den lokala testmappen. Ingen inloggning behövs.")
-        : t.utloggad ? knapp("Logga in med Microsoft", loggaIn, { klass: "primar" }) : [h("p", konto() ? `Inloggad som ${konto()}.` : "Inloggad."), knapp("Logga ut", async () => {
+        : t.utloggad ? knapp("Logga in med Microsoft", loggaIn, { klass: "primar" }) : [h("p", konto() ? `Inloggad som ${konto()}.` : "Inloggad."), h("p.svag", "Appen ska bara komma åt sin egen mapp i OneDrive."), knapp("Kontrollera åtkomsten", kollaAtkomst), knapp("Logga ut", async () => {
           if (await fraga("Logga ut?", "Kopian av innehållet tas bort från enheten. Osparade utkast blir kvar. Ditt Microsoft-konto är fortfarande inloggat i webbläsaren.", "Logga ut")) { await loggaUt(); await rensaEnheten(); location.replace("./"); }
         })]),
       h("p.svag", "Bilder och text läses av på enheten. Innehållet ligger bara i din OneDrive."),
@@ -129,6 +129,14 @@ export function visaInstallningar({ konto, loggaUt, loggaIn }) {
   }
   rita();
   return { titel: "Inställningar", el, vid: (vad) => { if (vad === "index" || vad === "inloggning") rita(); } };
+}
+
+async function kollaAtkomst() {
+  try {
+    const svar = await t.store.baraEgenMapp();
+    if (svar) meddela("Bra. OneDrive nekar appen åtkomst utanför den egna mappen.");
+    else meddela(svar === false ? "Varning: appen kommer åt mer än sin egen mapp. Logga ut och ta bort åtkomsten hos Microsoft." : "Åtkomsten gick inte att avgöra. Försök igen om en stund.", { fel: true });
+  } catch (e) { meddela(felmeddelande(e), { fel: true }); }
 }
 
 function exportera() {

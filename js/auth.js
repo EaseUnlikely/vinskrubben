@@ -1,7 +1,8 @@
 // Inloggning med MSAL 5. Laddas bara när clientId är ifyllt.
 import { InloggningKravs, IngenKontakt } from "./store/fel.js";
 
-const SCOPES = ["Files.ReadWrite"];
+// Bara appens egen mapp i OneDrive. Microsoft stoppar allt utanför. Byt aldrig till Files.ReadWrite.
+export const SCOPES = ["Files.ReadWrite.AppFolder"];
 const TIPS = "vinskrubben.konto";
 let pca = null;
 

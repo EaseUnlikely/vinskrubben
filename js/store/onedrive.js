@@ -16,10 +16,11 @@ const LANGSTA_PAUS = 60000;
  * @param hamta      ersättning för fetch i tester
  * @param vanta      (ms) => Promise, ersättning i tester
  */
-export function skapaOneDrive({ hamtaToken, rotmapp = "Vinskrubben", hamta = (...a) => fetch(...a),
+export function skapaOneDrive({ hamtaToken, hamta = (...a) => fetch(...a),
   vanta = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
-  const rot = `${GRAPH}/me/drive/root:/${encodeURIComponent(rotmapp)}`;
-  const post = (sokvag) => `${rot}/${kodaSokvag(sokvag)}`;
+  // Appens egen mapp, normalt Appar/Vinskrubben. Behörigheten gäller bara den.
+  const rot = `${GRAPH}/me/drive/special/approot`;
+  const post = (sokvag) => `${rot}:/${kodaSokvag(sokvag)}`;
 
   /** fetch med tidsgräns. Utan den kan en hängande läsning stoppa allt sparande. */
   async function hamtaMedTid(url, val, ms) {
@@ -121,8 +122,9 @@ export function skapaOneDrive({ hamtaToken, rotmapp = "Vinskrubben", hamta = (..
     async loadIndex({ kandEtag = null } = {}) {
       let meta;
       try { meta = await metadata(INDEX); } catch (e) {
-        if (e instanceof FinnsInte) return { index: tomtIndex(), etag: null, saknas: true };
-        throw e;
+        if (!(e instanceof FinnsInte)) throw e;
+        await graph(rot).catch((x) => { if (!(x instanceof FinnsInte)) throw x; }); // första anropet skapar mappen
+        return { index: tomtIndex(), etag: null, saknas: true };
       }
       if (kandEtag && meta.eTag === kandEtag) return { oforandrad: true, etag: meta.eTag };
       const svar = await laddaNer(meta);
@@ -178,7 +180,7 @@ export function skapaOneDrive({ hamtaToken, rotmapp = "Vinskrubben", hamta = (..
       const filer = [];
       const ko = [""];
       const lasMapp = async (mapp) => {
-        let url = `${mapp ? post(mapp) : rot}:/children?$top=200&$select=name,folder,file,package`;
+        let url = `${mapp ? `${post(mapp)}:` : rot}/children?$top=200&$select=name,folder,file,package`;
         while (url) {
           let sida;
           try { sida = await (await graph(url)).json(); } catch (e) {
@@ -200,6 +202,15 @@ export function skapaOneDrive({ hamtaToken, rotmapp = "Vinskrubben", hamta = (..
       const { webUrl } = await medBadaFormer(sokvag, metadata);
       if (!webUrl?.startsWith("https://")) throw new StoreFel("OneDrive gav ingen adress till filen.");
       return webUrl;
+    },
+
+    /** Provar att läsa OneDrives rot. true = nekas, som det ska. false = åtkomsten är för bred. null = går inte att avgöra. */
+    async baraEgenMapp() {
+      try { await graph(`${GRAPH}/me/drive/root/children?$top=1&$select=id`); return false; } catch (e) {
+        if (e.status === 403) return true;
+        if (e instanceof IngenKontakt || e instanceof InloggningKravs) throw e;
+        return null;
+      }
     },
 
     async fileSize(sokvag) {
