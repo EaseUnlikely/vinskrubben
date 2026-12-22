@@ -1,6 +1,6 @@
 // Service worker: appskalet fungerar utan nät, och delningar från Android tas emot här.
 // VERSION och VENDOR sätts av "node verktyg/version.mjs". Kör det före varje publicering.
-const VERSION = "65d910c63a";
+const VERSION = "5b6991089c";
 const SKAL = `skal-${VERSION}`;
 const VENDOR = "vendor-cb4909c7b1";
 const ROT = new URL("./", self.location).href;

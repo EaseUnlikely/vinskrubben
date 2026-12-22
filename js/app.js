@@ -1,5 +1,5 @@
 // Startar appen och binder ihop sidor, lagring och inloggning.
-import { clientId } from "../config.js";
+import { clientId as programId } from "../config.js";
 import { h, ikon, knapp, meddela, felmeddelande } from "./dom.js";
 import { t, lyssna, andrat, valjLagring, lasFranEnheten, lasOm, lasInkorg, raknaInkorg } from "./tillstand.js";
 import { startaNavigering, ersatt, ga, uppdateraSida, lank } from "./navigering.js";
@@ -13,6 +13,7 @@ import { visaNy, visaAndra } from "./vyer/formular.js";
 import { oppnaLaggTill, visaInkorg, visaUtkast, visaInstallningar } from "./vyer/ovrigt.js";
 
 const lokalVard = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+const clientId = lokalVard ? "" : programId; // lokalt körs appen alltid mot testmappen
 const $ = (id) => document.getElementById(id);
 const huvud = $("innehall"), sida = $("sida"), startplats = $("start"), banderoll = $("banderoll"), meny = $("meny");
 let auth = null, inloggningsfel = "";
