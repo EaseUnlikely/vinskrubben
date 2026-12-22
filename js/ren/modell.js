@@ -2,18 +2,31 @@
 import { filtyp, arGiltigSokvag, sokvagsnyckel, arSkrapfil, arHeic } from "./sokvag.js";
 import { normaliseraInkop } from "./inkop.js";
 
-export const VERSION = 1;
+// 2: kategorierna ol och ovrigdryck. Äldre appar känner inte till dem och skulle flytta posterna till Kunskap,
+// så de vägrar läsa indexet och ber om uppdatering.
+export const VERSION = 2;
 export const KATEGORIER = {
   mat: { namn: "Mat", under: ["Kött", "Fisk och skaldjur", "Pasta och pizza", "Sallad", "Sås och tillbehör", "Sous vide", "Övrigt"] },
   baka: { namn: "Baka", under: ["Bröd", "Kakor och bullar", "Efterrätter"] },
-  vin: { namn: "Vin", under: ["Rött", "Vitt", "Rosé", "Mousserande", "Bag-in-box", "Övrigt"] },
-  drinkar: { namn: "Drinkar", under: ["Drinkar", "Glögg", "Bål"] },
-  whisky: { namn: "Whisky", under: ["Flaskor", "Provningar"] },
+  vin: { namn: "Vin", grupp: "dryck", under: ["Rött", "Vitt", "Rosé", "Mousserande", "Dessertvin", "Starkvin", "Bag-in-box", "Alkoholfritt", "Övrigt"] },
+  ol: { namn: "Öl", grupp: "dryck", under: ["Ljus lager", "Mörk lager", "Pale ale", "IPA", "Veteöl", "Stout och porter", "Belgisk öl", "Suröl", "Julöl", "Alkoholfri", "Övrigt"] },
+  drinkar: { namn: "Drinkar", grupp: "dryck", under: ["Drinkar", "Bål", "Glögg", "Shots", "Alkoholfria", "Övrigt"] },
+  whisky: { namn: "Whisky", grupp: "dryck", under: ["Flaskor", "Provningar"] },
+  ovrigdryck: { namn: "Övrig dryck", kort: "Övrigt", grupp: "dryck", under: ["Cider", "Sprit", "Likör", "Kaffe", "Te", "Saft och läsk", "Övrigt"] },
   kunskap: { namn: "Kunskap", under: ["Munskänkarna", "Temperaturer", "Vinrum", "Övrigt"] },
 };
+/** Överrubrikerna. En grupp har en eller flera kategorier. */
+export const GRUPPER = Object.entries(KATEGORIER).reduce((ut, [k, v]) => {
+  const g = v.grupp ?? k;
+  (ut[g] ??= { namn: v.grupp ? "Dryck" : v.namn, kategorier: [] }).kategorier.push(k);
+  return ut;
+}, {});
+export const gruppFor = (kategori) => (Object.hasOwn(KATEGORIER, kategori) ? KATEGORIER[kategori].grupp ?? kategori : "");
+/** ["Dryck", "Vin"] för vin, ["Mat"] för mat. */
+export const kategorivag = (k) => (KATEGORIER[k].grupp ? [GRUPPER[KATEGORIER[k].grupp].namn, KATEGORIER[k].kort ?? KATEGORIER[k].namn] : [KATEGORIER[k].namn]);
 export const VINFALT = ["producer", "country", "region", "grapes", "vintage", "price", "articleNo"];
 
-export const harVinfalt = (kategori) => kategori === "vin" || kategori === "whisky";
+export const harVinfalt = (kategori) => ["vin", "ol", "whisky"].includes(kategori);
 export const tomtVin = () => Object.fromEntries(VINFALT.map((f) => [f, ""]));
 export const tomtIndex = (nu = new Date().toISOString()) => ({ version: VERSION, updatedAt: nu, people: [], ignored: [], shopping: [], items: [] });
 export const arTomt = (index) => !index?.items?.length;

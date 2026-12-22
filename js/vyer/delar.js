@@ -1,7 +1,7 @@
 // Delar som används på flera sidor.
 import { h, ikon, ikonknapp, betygstext, meddela, knapp } from "../dom.js";
 import { miniatyr } from "../bilder.js";
-import { miniatyrfil, snittbetyg, KATEGORIER } from "../ren/modell.js";
+import { miniatyrfil, snittbetyg, kategorivag, KATEGORIER } from "../ren/modell.js";
 import { oppnaDialog, lank, tillbaka } from "../navigering.js";
 import { t } from "../tillstand.js";
 
@@ -12,7 +12,7 @@ export function kort(p) {
   return h("a.kort", { href: lank("post", p.id) },
     miniatyr(miniatyrfil(p), { reserv: p.category }),
     h("div.korttext", h("h3", p.title),
-      h("p.under", [KATEGORIER[p.category].namn, p.subcategory !== KATEGORIER[p.category].namn && p.subcategory].filter(Boolean).join(" · ")),
+      h("p.under", [...kategorivag(p.category).slice(-1), p.subcategory !== KATEGORIER[p.category].namn && p.subcategory].filter(Boolean).join(" · ")),
       h("p.kortrad",
         p.needsReview && h("span.kollas", "Behöver kollas"),
         snitt > 0 && h("span.snitt", { "aria-label": `Betyg ${betygstext(snitt)} av 5` }, ikon("stjarna", "fylld"), betygstext(snitt)),

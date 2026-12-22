@@ -1,5 +1,5 @@
 // Sökning, filter och sortering. Ren modul utan DOM.
-import { snittbetyg, VINFALT } from "./modell.js";
+import { snittbetyg, VINFALT, gruppFor } from "./modell.js";
 
 /** Gemener utan accenter: "Crème brûlée" → "creme brulee", "Glögg" → "glogg". */
 export function vik(text) {
@@ -57,13 +57,14 @@ export const SORTERINGAR = {
 };
 
 export const passarFilter = (p, f = {}) => !p.deleted
+  && (!f.grupp || gruppFor(p.category) === f.grupp)
   && (!f.kategori || p.category === f.kategori)
   && (!f.underkategori || p.subcategory === f.underkategori)
   && (!f.tagg || (p.tags ?? []).some((t) => vik(t) === vik(f.tagg)))
   && (!f.favorit || p.favorite) && (!f.villProva || p.wantToTry) && (!f.kontroll || p.needsReview)
   && (!f.minBetyg || snittbetyg(p) >= f.minBetyg);
 
-/** @param {{fraga?,kategori?,underkategori?,tagg?,favorit?,villProva?,kontroll?,minBetyg?,sortering?}} val */
+/** @param {{fraga?,grupp?,kategori?,underkategori?,tagg?,favorit?,villProva?,kontroll?,minBetyg?,sortering?}} val */
 export function sokPoster(poster, val = {}) {
   const ord = sokord(val.fraga);
   const ordning = SORTERINGAR[val.sortering] ?? SORTERINGAR.nyast;

@@ -117,6 +117,8 @@ const REGLER = {
     ["ekfat", 2], ["fatlagra", 1], ["vingård", 3], ["vineyard", 3], ["chateau", 3], ["château", 3], ["domaine", 3], ["bodega", 3], ["cantina", 2], ["tenuta", 3], ["riserva", 3], ["reserva", 3], ["denominazione", 4],
     ["appellation", 4], ["docg", 4], ["champagne", 3], ["prosecco", 3], ["cava", 2, true], ["bag-in-box", 4], ["mis en bouteille", 4], ["wine", 2], ["crianza", 3], ["passar till", 1], ["serveras vid", 1], ["sulfiter", 2], ["sulfites", 2]],
   whisky: [["whisky", 5], ["whiskey", 5], ["single malt", 6], ["scotch", 4], ["bourbon", 3], ["distillery", 5], ["destilleri", 3], ["islay", 5], ["speyside", 5], ["highland", 3], ["cask strength", 6], ["sherry cask", 4], ["cask", 2], ["rökig", 1], ["peated", 4], ["years old", 3], ["dram", 2, true], ["aged", 1]],
+  ol: [["öl", 4, true], ["ölet", 4], ["ölen", 2, true], ["bryggeri", 5], ["brewery", 5], ["brewing", 5], ["brygghus", 5], ["ipa", 5, true], ["pale ale", 5], ["lager", 2, true], ["pilsner", 5], ["stout", 4, true], ["porter", 3, true], ["veteöl", 6], ["weissbier", 6], ["hefeweizen", 6], ["suröl", 6], ["humle", 4], ["ibu", 5, true], ["beer", 4], ["bier", 3, true], ["ale", 3, true], ["julöl", 6]],
+  ovrigdryck: [["cider", 5], ["likör", 5], ["cognac", 5], ["calvados", 5], ["grappa", 5], ["akvavit", 6], ["snaps", 4], ["espresso", 3], ["kaffebönor", 6], ["kaffebryggning", 6], ["bryggkaffe", 6], ["tesort", 5], ["teblad", 5], ["saft", 3, true], ["lemonad", 5], ["läsk", 4], ["kombucha", 6], ["flädersaft", 6]],
   drinkar: [["drink", 3], ["cocktail", 4], ["glögg", 5], ["bål", 3, true], ["shaker", 4], ["skaka med is", 5], ["sila upp", 3], ["sockerlag", 3], ["gin", 3, true], ["vodka", 3], ["tequila", 4], ["mezcal", 4], ["ljus rom", 4], ["mörk rom", 4], ["vermouth", 4], ["angostura", 4], ["bitters", 3], ["cointreau", 3], ["triple sec", 4], ["campari", 4], ["aperol", 4], ["tonic", 3], ["highballglas", 5], ["coupeglas", 5], ["is i ett glas", 3], ["cl", 1, true]],
   baka: [["jäst", 4], ["vetemjöl", 3], ["bakpulver", 4], ["bikarbonat", 2], ["vaniljsocker", 3], ["florsocker", 3], ["strösocker", 2], ["deg", 3], ["knåda", 4], ["jäsa", 4], ["jäs", 2], ["baka", 2], ["grädda", 3], ["bröd", 2], ["bulla", 4], ["bullar", 2], ["kaka", 4], ["kakor", 4], ["tårta", 5], ["paj", 2], ["muffins", 5], ["cupcake", 5], ["surdeg", 5], ["pärlsocker", 4], ["kavla", 3], ["smet", 2], ["springform", 5], ["choklad", 1], ["dessert", 3], ["efterrätt", 4], ["pannacotta", 6], ["glass", 2, true], ["mousse", 3], ["marsipan", 3], ["bakplåtspapper", 1]],
   mat: [["stek", 2], ["kött", 3], ["färs", 3], ["kyckling", 4], ["fläsk", 4], ["oxfil", 4], ["entrecote", 4], ["lamm", 3], ["kalv", 2], ["lax", 4], ["torsk", 4], ["räk", 3], ["fisk", 3], ["skaldjur", 3], ["musslor", 4], ["pasta", 4], ["spaghetti", 4], ["pizza", 4], ["risotto", 5], ["ris", 1, true], ["potatis", 3], ["lök", 2], ["vitlök", 3], ["grädde", 1], ["buljong", 3], ["fond", 2], ["sallad", 2], ["sås", 3], ["marinad", 3], ["sous vide", 6], ["olivolja", 2], ["svartpeppar", 2], ["salta och peppra", 4], ["ugnen", 1], ["ingredienser", 1], ["portioner", 2], ["gryta", 4], ["soppa", 4], ["grilla", 3], ["innertemperatur", 3], ["tomat", 1], ["parmesan", 2], ["bacon", 3], ["korv", 3], ["timjan", 1], ["bearnaise", 4]],
@@ -132,8 +134,12 @@ const UNDER = {
     ["Bröd", ["bröd", "limpa", "surdeg", "fralla", "frallor", "baguette", "focaccia", "ciabatta", "levain"]]],
   vin: [["Bag-in-box", ["bag-in-box", "bag in box", "vinbox", "boxvin"]], ["Mousserande", ["mousserande", "champagne", "prosecco", "cava", "crémant", "cremant", "brut", "spumante", "sekt", "pét-nat"]],
     ["Rosé", ["rosé", "rosato", "rosado", "rosévin"]],
+    ["Starkvin", ["portvin", "sherry", "madeira", "marsala", "tawny", "starkvin"]], ["Dessertvin", ["dessertvin", "sött vin", "sauternes", "tokaji", "eiswein", "vin santo"]],
     ["Rött", ["rött", "rödvin", "red wine", "vin rouge", "vino rosso", "rosso", "vino tinto", "tinto", "tannin", "strävhet", "cabernet", "merlot", "syrah", "shiraz", "nebbiolo", "sangiovese", "tempranillo", "malbec", "pinot noir", "zinfandel", "primitivo", "barolo", "barbaresco", "chianti", "amarone", "rioja", "grenache", "garnacha", "mourvèdre", "barbera", "brunello", "ripasso"]],
     ["Vitt", ["vitt", "white wine", "vin blanc", "vino bianco", "bianco", "vino blanco", "blanco", "riesling", "chardonnay", "sauvignon blanc", "grüner veltliner", "gewürztraminer", "albariño", "chablis", "sancerre", "pinot gris", "pinot grigio", "chenin blanc", "viognier", "soave"]]],
+  ol: [["Alkoholfri", ["alkoholfri"]], ["Julöl", ["julöl"]], ["IPA", ["ipa", "india pale ale"]], ["Pale ale", ["pale ale"]], ["Stout och porter", ["stout", "porter"]], ["Veteöl", ["veteöl", "weissbier", "hefeweizen", "witbier"]], ["Suröl", ["suröl", "sour", "gose", "lambic"]],
+    ["Belgisk öl", ["belgisk", "dubbel", "tripel", "trappist"]], ["Mörk lager", ["mörk lager", "dunkel", "bock"]], ["Ljus lager", ["ljus lager", "pilsner", "helles", "lager"]]],
+  ovrigdryck: [["Cider", ["cider"]], ["Likör", ["likör"]], ["Kaffe", ["kaffe", "espresso"]], ["Te", ["te", "tesort", "teblad"]], ["Saft och läsk", ["saft", "lemonad", "läsk", "kombucha", "flädersaft"]], ["Sprit", ["cognac", "calvados", "grappa", "akvavit", "snaps", "rom", "gin", "vodka"]]],
   drinkar: [["Glögg", ["glögg"]], ["Bål", ["bål", "punch"]], ["Drinkar", ["drink", "cocktail", "gin", "vodka", "rom", "tequila", "skaka"]]],
   whisky: [["Provningar", ["provning", "tasting", "provade", "flight"]], ["Flaskor", ["whisky", "whiskey", "single malt", "bourbon", "years old", "flaska"]]],
   kunskap: [["Munskänkarna", ["munskänk"]], ["Vinrum", ["vinrum", "vinkällare", "vinkyl", "luftfuktighet"]], ["Temperaturer", ["temperatur", "innertemperatur", "°c"]]],
@@ -175,9 +181,10 @@ export function foreslaKategori(text, titel = "") {
     }
     if (kat === "vin") s += Math.min(DRUVOR.filter((d) => finns(t, d, true)).length, 3) * 3 + Math.min(REGIONER.slice(0, -8).filter((d) => finns(t, d, true)).length, 2) * 1.5;
     if (kat === "vin" && /(?<!\d)(?:19|20)\d\d(?!\d)/.test(t) && REGIONER.slice(0, -8).some((d) => finns(t, d, true))) s += 2; // region och årgång på etiketten
+    if (kat === "ol" && finns(t, "lagerhållning")) s *= 0.5;
     // En ingredienslista betyder recept, även om vin ingår.
     const ingredienser = t.split("\n").filter((r) => INGREDIENS.test(r)).length;
-    if ((kat === "vin" || kat === "whisky") && ingredienser >= 3) s *= 0.3;
+    if (harVinfalt(kat) && ingredienser >= 3) s *= 0.3;
     return [kat, s];
   }).sort((a, b) => b[1] - a[1]);
   const [forst, andra] = summor;

@@ -1,7 +1,7 @@
 // En post: bilder, betyg, text, länkar och filer.
 import { h, ikon, ikonknapp, knapp, datum, meddela } from "../dom.js";
 import { t, post as hittaPost, andraPost } from "../tillstand.js";
-import { KATEGORIER, sakerLank, VINFALT } from "../ren/modell.js";
+import { kategorivag, gruppFor, sakerLank, VINFALT } from "../ren/modell.js";
 import { filnamn, arHeic } from "../ren/sokvag.js";
 import { miniatyr } from "../bilder.js";
 import { ga, ersatt, fraga, tillbaka } from "../navigering.js";
@@ -11,7 +11,8 @@ import { tillInkop } from "./inkop.js";
 
 export const VINNAMN = { producer: "Producent", country: "Land", region: "Region", grapes: "Druvor", vintage: "Årgång", price: "Pris", articleNo: "Artikelnummer" };
 const WHISKYNAMN = { ...VINNAMN, producer: "Destilleri", grapes: "Råvara" };
-export const vinetikett = (kategori, f) => (kategori === "whisky" ? WHISKYNAMN : VINNAMN)[f];
+const OLNAMN = { ...VINNAMN, producer: "Bryggeri", grapes: "Humle och malt" };
+export const vinetikett = (kategori, f) => ({ whisky: WHISKYNAMN, ol: OLNAMN }[kategori] ?? VINNAMN)[f];
 
 export function visaPost(id) {
   const p = hittaPost(id);
@@ -54,7 +55,7 @@ export function visaPost(id) {
     p.wantToTry && h("div.notis", ikon("bokmarke", "fylld"), h("p", h("strong", "Att testa. "), "Tryck när du har provat."), knapp("Har testat", testat, { klass: "liten primar" })),
     galleri,
     h("div.posthuvud", h("h1", p.title),
-      h("p.under", h("a", { href: "#/", onclick: () => valjUrval({ kategori: p.category }) }, KATEGORIER[p.category].namn),
+      h("p.under", kategorivag(p.category).map((namn, i, alla) => [i > 0 && " · ", h("a", { href: "#/", onclick: () => valjUrval(i === alla.length - 1 ? { kategori: p.category } : { grupp: gruppFor(p.category) }) }, namn)]),
         p.subcategory && [" · ", h("a", { href: "#/", onclick: () => valjUrval({ kategori: p.category, underkategori: p.subcategory }) }, p.subcategory)]),
       p.tags.length > 0 && h("div.chips", p.tags.map((x) => h("a.chip", { href: "#/", onclick: () => valjUrval({ tagg: x }) }, `#${x}`))),
       h("div.knapprad.vanster", vaxla("favorite", "Favorit", "hjarta"), vaxla("wantToTry", "Att testa", "bokmarke"), p.category !== "kunskap" && knapp("Till inköpslistan", () => tillInkop(p), { ikon: "inkop" }), pdf && knapp("Visa PDF", () => visaPdfDialog(pdf.path, p.title), { ikon: "fil" }))),

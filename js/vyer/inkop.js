@@ -2,7 +2,7 @@
 import { h, ikon, ikonknapp, knapp, meddela, id } from "../dom.js";
 import { t, post as hittaPost, inkopslista, andraInkop } from "../tillstand.js";
 import { stadaVara, plockaIngredienser, LANGD } from "../ren/inkop.js";
-import { nyTid } from "../ren/modell.js";
+import { nyTid, harVinfalt } from "../ren/modell.js";
 import { oppnaDialog, lank, ga } from "../navigering.js";
 import { sidhuvud, tomruta } from "./delar.js";
 
@@ -62,7 +62,7 @@ export function visaInkop() {
 export function tillInkop(p) {
   const klart = (n) => meddela(n === 1 ? "1 vara är tillagd." : `${n} varor är tillagda.`, { knapp: "Visa listan", gor: () => ga("inkop") });
   const finns = new Set(inkopslista().filter((x) => !x.done && x.from === p.id).map((x) => x.text.toLowerCase()));
-  if (p.category === "vin" || p.category === "whisky") {
+  if (harVinfalt(p.category)) {
     const namn = stadaVara([p.title, p.wine?.vintage && !p.title.includes(p.wine.vintage) && p.wine.vintage].filter(Boolean).join(" "));
     if (inkopslista().some((x) => !x.done && x.text.toLowerCase() === namn.toLowerCase())) return meddela("Finns redan på listan.", { knapp: "Visa listan", gor: () => ga("inkop") });
     andraInkop(nyaVaror([namn]));

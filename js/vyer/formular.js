@@ -1,7 +1,7 @@
 // Formuläret för nya och befintliga poster, med avläsning och förslag.
 import { h, ikon, ikonknapp, knapp, meddela, felmeddelande } from "../dom.js";
 import { t, post as hittaPost, utkastlager, fillager } from "../tillstand.js";
-import { KATEGORIER, harVinfalt, VINFALT } from "../ren/modell.js";
+import { KATEGORIER, GRUPPER, gruppFor, harVinfalt, VINFALT } from "../ren/modell.js";
 import { foresla, stadaText, foreslaKategori, foreslaVin } from "../ren/forslag.js";
 import { filtyp, arHeic } from "../ren/sokvag.js";
 import { allaTaggar, vik } from "../ren/sok.js";
@@ -62,18 +62,23 @@ function formular(u, { fokus = null } = {}) {
   const kategorival = h("fieldset.falt", h("legend", "Kategori"));
   const under = h("select", { id: "falt-under", onchange: () => { f.subcategory = under.value; ror("subcategory"); ritaKategori(); andrad(); } });
   const vinruta = h("fieldset.falt.vinfalt");
+  let oppenGrupp = ""; // överrubrik med flera kategorier som är vald, men utan vald kategori
   function ritaKategori() {
-    kategorival.replaceChildren(h("legend", "Kategori"), h("div.kategorival", Object.entries(KATEGORIER).map(([k, v]) => {
-      const r = h("input", { type: "radio", name: "kategori", value: k, checked: f.category === k, onchange: () => { f.category = k; f.subcategory = ""; ror("category"); foreslaUnder(); ritaKategori(); kategorival.querySelector(":checked")?.focus(); andrad(); } });
-      return h("label", r, ikon(k), h("span", v.namn));
-    })));
+    if (f.category) oppenGrupp = gruppFor(f.category);
+    const valj = (k) => { f.category = k; f.subcategory = ""; ror("category"); foreslaUnder(); ritaKategori(); andrad(); };
+    const ruta = (namn, k, text, vald, vid) => h("label", h("input", { type: "radio", name: namn, value: k, checked: vald, onchange: () => { vid(); kategorival.querySelector(`input[name="${namn}"]:checked`)?.focus({ preventScroll: true }); } }), ikon(k), h("span", text));
+    const flera = GRUPPER[oppenGrupp]?.kategorier.length > 1;
+    kategorival.replaceChildren(...[h("legend", "Kategori"),
+      h("div.kategorival.grupper", Object.entries(GRUPPER).map(([g, v]) => ruta("grupp", g, v.namn, oppenGrupp === g, () => { oppenGrupp = g; valj(v.kategorier.length > 1 ? "" : v.kategorier[0]); }))),
+      flera && h("p.fraga", { id: "sorts-dryck" }, "Vilken sorts dryck?"),
+      flera && h("div.kategorival", { role: "group", "aria-labelledby": "sorts-dryck" }, GRUPPER[oppenGrupp].kategorier.map((k) => ruta("kategori", k, KATEGORIER[k].kort ?? KATEGORIER[k].namn, f.category === k, () => valj(k))))].filter(Boolean));
     const val = KATEGORIER[f.category]?.under ?? [];
     under.replaceChildren(h("option", { value: "" }, "Välj, om du vill"), ...(f.subcategory && !val.includes(f.subcategory) ? [f.subcategory, ...val] : val).map((n) => h("option", { value: n }, n)));
     under.value = f.subcategory;
     under.closest(".falt")?.toggleAttribute("hidden", !f.category);
     const visaVin = harVinfalt(f.category);
     vinruta.hidden = !visaVin;
-    if (visaVin) vinruta.replaceChildren(h("legend", f.category === "vin" ? "Om vinet" : "Om flaskan"), h("div.tvakol", VINFALT.map((k) => h("div.falt", { class: u.forslagVin?.[k] && u.forslagVin[k] === f.wine[k] ? "falt forslag" : "falt" }, h("label", { for: `vin-${k}` }, vinetikett(f.category, k)),
+    if (visaVin) vinruta.replaceChildren(h("legend", { vin: "Om vinet", ol: "Om ölen" }[f.category] ?? "Om flaskan"), h("div.tvakol", VINFALT.map((k) => h("div.falt", { class: u.forslagVin?.[k] && u.forslagVin[k] === f.wine[k] ? "falt forslag" : "falt" }, h("label", { for: `vin-${k}` }, vinetikett(f.category, k)),
       h("input", { id: `vin-${k}`, value: f.wine[k], autocomplete: "off", inputmode: k === "vintage" ? "numeric" : null, oninput: (e) => { f.wine[k] = e.target.value; ror(`wine.${k}`); e.target.closest(".falt").classList.remove("forslag"); andrad(); } })))));
   }
   /** Användaren har valt kategori själv: fyll på det som texten säger inom den. */
@@ -223,7 +228,7 @@ function formular(u, { fokus = null } = {}) {
     felruta.replaceChildren(h("p", felmeddelande(e), !e.falt && " Det du skrivit finns kvar på enheten."),
       ...(e.name === "InloggningKravs" ? [knapp("Logga in igen", async () => { await spola(); document.dispatchEvent(new Event("logga-in")); }, { klass: "liten" })] : []));
     felruta.hidden = false;
-    const m = e.falt === "category" ? kategorival : falt[e.falt];
+    const m = e.falt === "category" ? kategorival.querySelector(".kategorival:last-of-type") : falt[e.falt];
     if (m) { m.closest("details")?.setAttribute("open", ""); (m.querySelector?.("input") ?? m).focus(); m.scrollIntoView({ block: "center" }); }
   }
   const sparaknapp = knapp("Spara", spara, { klass: "primar stor" });

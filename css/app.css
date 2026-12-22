@@ -192,3 +192,7 @@ dialog { border: 0; padding: 0; background: var(--bg); color: var(--text); width
 .klara .kryss span { text-decoration: line-through; color: var(--svag); } .klara > .knapp { margin: 8px 0; }
 .allt { margin-top: 16px; text-align: center; }
 .knapp.bred { margin-top: 14px; width: 100%; justify-content: center; }
+
+/* Kategorier i flera nivåer */
+.kategorier.niva { padding-top: 0; } .kategorier.niva .chip { font-size: .9rem; padding: 4px 12px; }
+.kategorival.grupper { grid-template-columns: repeat(4, 1fr); } .fraga { margin: 12px 0 5px; font-weight: 600; }
