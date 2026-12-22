@@ -181,7 +181,7 @@ async function starta() {
   startplats.append(skapaStart(loggaIn));
   if (clientId) {
     const { skapaOneDrive } = await import("./store/onedrive.js");
-    valjLagring(skapaOneDrive({ hamtaToken: async (fornya) => { if (!auth) await kopplaOneDrive(); if (!auth) { const { IngenKontakt } = await import("./store/fel.js"); throw new IngenKontakt(); } return auth.hamtaToken(fornya); } }));
+    valjLagring(skapaOneDrive({ getBehorigheter: () => auth?.behorigheter() ?? [], hamtaToken: async (fornya) => { if (!auth) await kopplaOneDrive(); if (!auth) { const { IngenKontakt } = await import("./store/fel.js"); throw new IngenKontakt(); } return auth.hamtaToken(fornya); } }));
   } else {
     const { skapaLokal } = await import("./store/local.js");
     valjLagring(skapaLokal());

@@ -5,6 +5,9 @@ import { InloggningKravs, IngenKontakt } from "./store/fel.js";
 export const SCOPES = ["Files.ReadWrite.AppFolder"];
 const TIPS = "vinskrubben.konto";
 let pca = null;
+let beviljat = [];
+/** Behörigheterna i den senaste nyckeln från Microsoft. */
+export const behorigheter = () => beviljat;
 
 const laddaMsal = () => new Promise((klar, fel) => {
   if (globalThis.msal) return klar(globalThis.msal);
@@ -45,6 +48,7 @@ export async function hamtaToken(fornya = false) {
   try {
     // 2 = AccessTokenAndRefreshToken: inget försök i en dold ram, som ändå stoppas av webbläsarnas skydd mot tredjepartskakor.
     const svar = await pca.acquireTokenSilent({ scopes: SCOPES, account, cacheLookupPolicy: fornya ? 3 : 2 });
+    beviljat = svar.scopes ?? [];
     return svar.accessToken;
   } catch (e) {
     if (!navigator.onLine || /network|post_request_failed|get_request_failed|endpoints_resolution|openid_config/i.test(e?.errorCode ?? "")) throw new IngenKontakt();

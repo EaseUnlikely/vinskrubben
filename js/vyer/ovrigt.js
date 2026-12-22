@@ -116,7 +116,7 @@ export function visaInstallningar({ konto, loggaUt, loggaIn }) {
           knapp("Ta bort kopian", async () => { if (await fraga("Ta bort kopian?", "Den går inte att få tillbaka.", "Ta bort", { farlig: true })) await kastaReserv(); }))),
       borttagna.length > 0 && h("details.ruta", h("summary", h("h2", `Borttagna poster (${borttagna.length})`)), h("ul.lista", borttagna.slice(0, 100).map((p) => h("li.filrad", h("div", h("strong", p.title), h("small", KATEGORIER[p.category].namn)), knapp("Återställ", () => kor(() => andraPost(p.id, (x) => { x.deleted = false; }), { klart: "Posten är tillbaka." }), { klass: "liten" }))))),
       h("section.ruta", h("h2", "Konto"), t.store?.namn === "local" ? h("p", "Appen kör mot den lokala testmappen. Ingen inloggning behövs.")
-        : t.utloggad ? knapp("Logga in med Microsoft", loggaIn, { klass: "primar" }) : [h("p", konto() ? `Inloggad som ${konto()}.` : "Inloggad."), h("p.svag", "Appen ska bara komma åt sin egen mapp i OneDrive."), knapp("Kontrollera åtkomsten", kollaAtkomst), knapp("Logga ut", async () => {
+        : t.utloggad ? knapp("Logga in med Microsoft", loggaIn, { klass: "primar" }) : [h("p", konto() ? `Inloggad som ${konto()}.` : "Inloggad."), h("p.svag", "Appen ska bara komma åt sin egen mapp i OneDrive."), knapp("Kontrollera åtkomsten", kollaAtkomst), h("div", { id: "atkomst", role: "status" }), knapp("Logga ut", async () => {
           if (await fraga("Logga ut?", "Kopian av innehållet tas bort från enheten. Osparade utkast blir kvar. Ditt Microsoft-konto är fortfarande inloggat i webbläsaren.", "Logga ut")) { await loggaUt(); await rensaEnheten(); location.replace("./"); }
         })]),
       h("p.svag", "Bilder och text läses av på enheten. Innehållet ligger bara i din OneDrive."),
@@ -132,11 +132,16 @@ export function visaInstallningar({ konto, loggaUt, loggaIn }) {
 }
 
 async function kollaAtkomst() {
+  const ruta = document.getElementById("atkomst");
+  ruta.replaceChildren(h("p.svag", "Kontrollerar…"));
   try {
-    const svar = await t.store.baraEgenMapp();
-    if (svar) meddela("Bra. OneDrive nekar appen åtkomst utanför den egna mappen.");
-    else meddela(svar === false ? "Varning: appen kommer åt mer än sin egen mapp. Logga ut och ta bort åtkomsten hos Microsoft." : "Åtkomsten gick inte att avgöra. Försök igen om en stund.", { fel: true });
-  } catch (e) { meddela(felmeddelande(e), { fel: true }); }
+    const { dom, antal, gamla, behorigheter } = await t.store.kontrolleraAtkomst();
+    ruta.replaceChildren(
+      h("p", h("strong", { bra: "Bra. Appen når bara sin egen mapp.", bred: "Varning: appen når mer än sin egen mapp. Lägg inte in något än.", oklart: "Det går inte att avgöra säkert. Lägg inte in något än." }[dom])),
+      h("ul.svag", h("li", `Behörighet från Microsoft: ${behorigheter.filter((x) => /\./.test(x)).join(", ") || "okänd"}`),
+        h("li", `Objekt som syns i resten av OneDrive: ${antal ?? "okänt"}`),
+        h("li", `Den gamla mappen Vinskrubben: ${gamla}`)));
+  } catch (e) { ruta.replaceChildren(h("p", felmeddelande(e))); }
 }
 
 function exportera() {

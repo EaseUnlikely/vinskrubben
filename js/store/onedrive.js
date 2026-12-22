@@ -13,10 +13,11 @@ const LANGSTA_PAUS = 60000;
 
 /**
  * @param hamtaToken (fornya: boolean) => Promise<string>
+ * @param getBehorigheter () => string[], det Microsoft faktiskt har beviljat
  * @param hamta      ersättning för fetch i tester
  * @param vanta      (ms) => Promise, ersättning i tester
  */
-export function skapaOneDrive({ hamtaToken, hamta = (...a) => fetch(...a),
+export function skapaOneDrive({ hamtaToken, getBehorigheter = () => [], hamta = (...a) => fetch(...a),
   vanta = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   // Appens egen mapp, normalt Appar/Vinskrubben. Behörigheten gäller bara den.
   const rot = `${GRAPH}/me/drive/special/approot`;
@@ -204,13 +205,28 @@ export function skapaOneDrive({ hamtaToken, hamta = (...a) => fetch(...a),
       return webUrl;
     },
 
-    /** Provar att läsa OneDrives rot. true = nekas, som det ska. false = åtkomsten är för bred. null = går inte att avgöra. */
-    async baraEgenMapp() {
-      try { await graph(`${GRAPH}/me/drive/root/children?$top=1&$select=id`); return false; } catch (e) {
-        if (e.status === 403) return true;
-        if (e instanceof IngenKontakt || e instanceof InloggningKravs) throw e;
-        return null;
-      }
+    /**
+     * Provar vad appen når utanför sin egen mapp. Inga namn lämnas vidare, bara antal.
+     * Med full åtkomst måste roten minst visa mappen som appens mapp ligger i. En tom lista betyder alltså att OneDrive filtrerar.
+     * @returns {{ dom: "bra"|"bred"|"oklart", antal: number|null, gamla: "nekas"|"syns"|"oklart", behorigheter: string[] }}
+     */
+    async kontrolleraAtkomst() {
+      await graph(rot); // appens egen mapp ska finnas och gå att nå
+      const prova = async (url) => {
+        try { return { svar: await (await graph(url)).json() }; } catch (e) {
+          if (e instanceof FinnsInte || e.status === 403) return { nekas: true };
+          if (e instanceof IngenKontakt || e instanceof InloggningKravs) throw e;
+          return {};
+        }
+      };
+      const lista = await prova(`${GRAPH}/me/drive/root/children?$top=200&$select=id`);
+      const mapp = await prova(`${GRAPH}/me/drive/root:/Vinskrubben?$select=id`);
+      const antal = lista.nekas ? 0 : Array.isArray(lista.svar?.value) ? lista.svar.value.length : null;
+      const gamla = mapp.nekas ? "nekas" : mapp.svar?.id ? "syns" : "oklart";
+      const behorigheter = getBehorigheter().map((x) => x.split("/").pop());
+      const forBred = behorigheter.some((x) => /^(Files|Sites)\./i.test(x) && !/^Files\.ReadWrite\.AppFolder$/i.test(x));
+      const dom = forBred || antal > 1 || gamla === "syns" ? "bred" : antal === 0 && gamla === "nekas" ? "bra" : "oklart";
+      return { dom, antal, gamla, behorigheter };
     },
 
     async fileSize(sokvag) {
