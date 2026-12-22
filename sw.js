@@ -1,6 +1,6 @@
 // Service worker: appskalet fungerar utan nät, och delningar från Android tas emot här.
 // VERSION och VENDOR sätts av "node verktyg/version.mjs". Kör det före varje publicering.
-const VERSION = "5b6991089c";
+const VERSION = "6833092cd4";
 const SKAL = `skal-${VERSION}`;
 const VENDOR = "vendor-cb4909c7b1";
 const ROT = new URL("./", self.location).href;
@@ -16,7 +16,16 @@ const SKALADRESSER = new Set(FILER.map((f) => new URL(f, ROT).href));
 const LOKALT = ["localhost", "127.0.0.1"].includes(self.location.hostname);
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(SKAL).then((c) => c.addAll(FILER.map((f) => new Request(new URL(f, ROT), { cache: "reload" })))));
+  // Versionen i adressen går förbi webbvärdens mellanlagring, så att gammal och ny kod aldrig blandas.
+  e.waitUntil((async () => {
+    const c = await caches.open(SKAL);
+    await Promise.all(FILER.map(async (f) => {
+      const ren = new URL(f, ROT).href;
+      const s = await fetch(new Request(`${ren}?v=${VERSION}`, { cache: "reload" }));
+      if (!s.ok) throw new Error(`${f} kunde inte hämtas`);
+      await c.put(ren, s);
+    }));
+  })());
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
