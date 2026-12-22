@@ -1,15 +1,15 @@
 // Service worker: appskalet fungerar utan nät, och delningar från Android tas emot här.
 // VERSION och VENDOR sätts av "node verktyg/version.mjs". Kör det före varje publicering.
-const VERSION = "17dfd7c9a0";
+const VERSION = "9b85588d54";
 const SKAL = `skal-${VERSION}`;
 const VENDOR = "vendor-cb4909c7b1";
 const ROT = new URL("./", self.location).href;
 const FILER = [
   "./", "config.js", "manifest.webmanifest", "css/app.css",
   "js/app.js", "js/auth.js", "js/avlasning.js", "js/bilder.js", "js/dom.js", "js/idb.js", "js/navigering.js", "js/tillstand.js", "js/utkast.js",
-  "js/ren/forslag.js", "js/ren/modell.js", "js/ren/sammanslag.js", "js/ren/sok.js", "js/ren/sokvag.js",
+  "js/ren/forslag.js", "js/ren/inkop.js", "js/ren/modell.js", "js/ren/sammanslag.js", "js/ren/sok.js", "js/ren/sokvag.js",
   "js/store/fel.js", "js/store/local.js", "js/store/onedrive.js",
-  "js/vyer/delar.js", "js/vyer/formular.js", "js/vyer/ovrigt.js", "js/vyer/post.js", "js/vyer/start.js",
+  "js/vyer/delar.js", "js/vyer/formular.js", "js/vyer/inkop.js", "js/vyer/ovrigt.js", "js/vyer/post.js", "js/vyer/start.js",
   "vendor/msal/msal-browser.min.js", "ikoner/ikon.svg", "ikoner/ikon-180.png", "ikoner/ikon-192.png",
 ];
 const SKALADRESSER = new Set(FILER.map((f) => new URL(f, ROT).href));

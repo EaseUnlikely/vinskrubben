@@ -7,6 +7,7 @@ import { miniatyr } from "../bilder.js";
 import { ga, ersatt, fraga, tillbaka } from "../navigering.js";
 import { sidhuvud, stjarnor, visaBild, visaPdfDialog, kor, tomruta } from "./delar.js";
 import { valjUrval } from "./start.js";
+import { tillInkop } from "./inkop.js";
 
 export const VINNAMN = { producer: "Producent", country: "Land", region: "Region", grapes: "Druvor", vintage: "Årgång", price: "Pris", articleNo: "Artikelnummer" };
 const WHISKYNAMN = { ...VINNAMN, producer: "Destilleri", grapes: "Råvara" };
@@ -36,7 +37,12 @@ export function visaPost(id) {
     return h("button.galleribild", { "aria-label": `Visa ${alt} i full storlek`, onclick: () => visaBild(f.path, alt) }, miniatyr(f.path, { alt, reserv: p.category }));
   })) : null;
 
-  const betyg = h("section.ruta", h("h2", "Betyg"), t.index.people.length
+  const testat = () => kor(async () => {
+    await andraPost(id, (x) => { x.wantToTry = false; });
+    document.getElementById("betyg")?.scrollIntoView({ block: "center" });
+    meddela("Flyttad från Att testa. Sätt gärna ett betyg.", { knapp: "Ångra", gor: () => kor(() => andraPost(id, (x) => { x.wantToTry = true; })) });
+  });
+  const betyg = h("section.ruta", { id: "betyg" }, h("h2", "Betyg"), t.index.people.length
     ? t.index.people.map((namn) => stjarnor(namn, p.ratings[namn], (v, ater) => kor(() => andraPost(id, (x) => { if (v) x.ratings[namn] = v; else delete x.ratings[namn]; }), { aterstall: ater })))
     : h("p", "Lägg till vilka som sätter betyg i ", h("a", { href: "#/installningar" }, "inställningarna"), "."));
 
@@ -45,12 +51,13 @@ export function visaPost(id) {
     sidhuvud("", ikonknapp("penna", "Ändra", () => ga("post", id, "andra"))),
     p.needsReview && h("div.notis", ikon("varning"), h("p", h("strong", "Behöver kollas. "), p.note ? "Skälet står i anteckningen." : "Någon uppgift är osäker."),
       knapp("Markera som kollad", () => kor(() => andraPost(id, (x) => { x.needsReview = false; }), { klart: "Markerad som kollad." }), { klass: "liten" })),
+    p.wantToTry && h("div.notis", ikon("bokmarke", "fylld"), h("p", h("strong", "Att testa. "), "Tryck när du har provat."), knapp("Har testat", testat, { klass: "liten primar" })),
     galleri,
     h("div.posthuvud", h("h1", p.title),
       h("p.under", h("a", { href: "#/", onclick: () => valjUrval({ kategori: p.category }) }, KATEGORIER[p.category].namn),
         p.subcategory && [" · ", h("a", { href: "#/", onclick: () => valjUrval({ kategori: p.category, underkategori: p.subcategory }) }, p.subcategory)]),
       p.tags.length > 0 && h("div.chips", p.tags.map((x) => h("a.chip", { href: "#/", onclick: () => valjUrval({ tagg: x }) }, `#${x}`))),
-      h("div.knapprad.vanster", vaxla("favorite", "Favorit", "hjarta"), vaxla("wantToTry", "Vill prova", "bokmarke"), pdf && knapp("Visa PDF", () => visaPdfDialog(pdf.path, p.title), { ikon: "fil" }))),
+      h("div.knapprad.vanster", vaxla("favorite", "Favorit", "hjarta"), vaxla("wantToTry", "Att testa", "bokmarke"), p.category !== "kunskap" && knapp("Till inköpslistan", () => tillInkop(p), { ikon: "inkop" }), pdf && knapp("Visa PDF", () => visaPdfDialog(pdf.path, p.title), { ikon: "fil" }))),
     betyg,
     vin?.length > 0 && h("section.ruta", h("h2", "Uppgifter"), h("dl.uppgifter", vin.map((f) => [h("dt", vinetikett(p.category, f)), h("dd", p.wine[f])]))),
     h("section.ruta", h("h2", "Anteckning"), p.note ? h("p.brodtext", p.note) : h("p.svag", "Ingen anteckning än."), knapp(p.note ? "Ändra anteckningen" : "Skriv en anteckning", () => ga("post", id, "andra", "note"), { ikon: "penna", klass: "liten" })),

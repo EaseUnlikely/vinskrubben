@@ -1,7 +1,7 @@
 // Startar appen och binder ihop sidor, lagring och inloggning.
 import { clientId as programId } from "../config.js";
 import { h, ikon, knapp, meddela, felmeddelande } from "./dom.js";
-import { t, lyssna, andrat, valjLagring, lasFranEnheten, lasOm, lasInkorg, raknaInkorg } from "./tillstand.js";
+import { t, lyssna, andrat, valjLagring, lasFranEnheten, lasOm, lasInkorg, raknaInkorg, inkopslista, sparaInkop } from "./tillstand.js";
 import { startaNavigering, ersatt, ga, uppdateraSida, lank } from "./navigering.js";
 import { slapp, forsokIgen } from "./bilder.js";
 import { varmUpp } from "./ren/sok.js";
@@ -9,6 +9,7 @@ import { delningar } from "./idb.js";
 import { hamtaDelningar, allaUtkast } from "./utkast.js";
 import { skapaStart, visaStart, lamna, markera, uppdatera as uppdateraStart } from "./vyer/start.js";
 import { visaPost } from "./vyer/post.js";
+import { visaInkop } from "./vyer/inkop.js";
 import { visaNy, visaAndra } from "./vyer/formular.js";
 import { oppnaLaggTill, visaInkorg, visaUtkast, visaInstallningar } from "./vyer/ovrigt.js";
 
@@ -65,6 +66,7 @@ async function visa(delar) {
     else if (namn === "post") ny = visaPost(a);
     else if (namn === "ny") ny = await visaNy(a);
     else if (namn === "inkorg") ny = visaInkorg();
+    else if (namn === "inkop") ny = visaInkop();
     else if (namn === "utkast") ny = await visaUtkast();
     else if (namn === "installningar") ny = visaInstallningar({ konto: () => auth?.kontonamn() ?? "", loggaUt: () => auth?.loggaUt(), loggaIn });
     else return ersatt();
@@ -91,7 +93,7 @@ async function raknaUtkast() { try { antalUtkast = (await allaUtkast()).length; 
 function ritaBanderoll() {
   const rader = [];
   const harKopia = t.harIndex && !t.farskt;
-  if (t.offline) rader.push(h("div.band", ikon("varning"), h("span", `Du är offline.${t.harIndex ? " Allt går att läsa, men ändringar behöver nät." : ""}`), knapp("Försök igen", () => ansluta(), { klass: "liten" })));
+  if (t.offline) rader.push(h("div.band", ikon("varning"), h("span", `Du är offline.${t.harIndex ? " Du kan läsa allt och ändra inköpslistan. Övriga ändringar behöver nät." : ""}`), knapp("Försök igen", () => ansluta(), { klass: "liten" })));
   else if (t.utloggad && (t.harIndex || startplats.hidden)) rader.push(h("div.band", ikon("varning"), h("span", inloggningsfel || (harKopia ? "Inloggningen har gått ut. Du ser den senaste kopian." : "Du är inte inloggad.")), knapp("Logga in igen", loggaIn, { klass: "liten primar" })));
   else if (t.fel) rader.push(h("div.band.fel", { role: "alert" }, ikon("varning"), h("span", t.fel), knapp("Försök igen", () => ansluta(), { klass: "liten" })));
   if (t.reserv && t.farskt) rader.push(h("div.band", { role: "status" }, ikon("varning"), h("span", `Indexet i OneDrive försvann. En kopia med ${t.reserv.antal} poster finns här.`), knapp("Visa", () => ga("installningar"), { klass: "liten" })));
@@ -100,7 +102,7 @@ function ritaBanderoll() {
   document.body.classList.toggle("laddar", t.laddar);
 }
 function ritaMeny() {
-  for (const [id, n] of [["antal-inkorg", t.inkorg?.length ?? 0], ["antal-utkast", antalUtkast]]) { $(id).textContent = n > 99 ? "99+" : String(n || ""); $(id).hidden = !n; }
+  for (const [id, n] of [["antal-inkorg", t.inkorg?.length ?? 0], ["antal-inkop", inkopslista().filter((x) => !x.done).length], ["antal-utkast", antalUtkast]]) { $(id).textContent = n > 99 ? "99+" : String(n || ""); $(id).hidden = !n; }
 }
 
 const iLugn = globalThis.requestIdleCallback ?? ((fn) => setTimeout(() => fn({ timeRemaining: () => 10 }), 200));
@@ -137,10 +139,12 @@ async function ansluta() {
   try {
     if (clientId && !auth) await kopplaOneDrive();
     if (clientId && (!auth || t.utloggad)) return;
-    if (await lasOm()) { forsokIgen(); lasInkorg().catch(() => {}); }
+    if (await lasOm()) { forsokIgen(); sparaInkop(); lasInkorg().catch(() => {}); }
   } finally { ansluter = false; }
 }
 addEventListener("online", ansluta);
+// Det som bockats av ska hinna iväg även om appen läggs undan direkt.
+document.addEventListener("visibilitychange", () => { if (t.vantande.length && (document.visibilityState === "hidden" || !t.offline)) sparaInkop(); });
 addEventListener("offline", () => { t.offline = true; andrat(); });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - t.senastLast > 2 * 60000) ansluta(); });
 

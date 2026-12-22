@@ -2,6 +2,7 @@
 import { kv, utkastlager, fillager } from "./idb.js";
 import { tomtIndex, arTomt, normaliseraIndex, nyTid, hittaInkorg } from "./ren/modell.js";
 import { slaIhopIndex } from "./ren/sammanslag.js";
+import { slaIhopInkop, normaliseraInkop, glomGamla } from "./ren/inkop.js";
 import { anvandLagring } from "./bilder.js";
 import { IngenKontakt, InloggningKravs, StoreFel } from "./store/fel.js";
 
@@ -12,6 +13,7 @@ export const t = {
   saknas: false, // filen finns inte i molnet
   laddar: false, offline: !navigator.onLine, utloggad: false, fel: "",
   inkorg: null, senastLast: 0,
+  vantande: [], // varor på inköpslistan som ännu inte är sparade i OneDrive
   reserv: null, // {antal, tid} när enheten har en undanlagd kopia
 };
 const lyssnare = new Set();
@@ -26,6 +28,8 @@ export async function lasFranEnheten() {
     const s = await kv.las("index");
     if (s?.index) { t.index = normaliseraIndex(s.index); t.etag = s.etag; t.harIndex = true; andrat("index"); }
   } catch { /* trasig kopia: läs från molnet i stället */ }
+  t.vantande = normaliseraInkop(await kv.las("inkop").catch(() => []));
+  if (t.vantande.length) andrat("inkop");
   await lasReserv();
 }
 async function lasReserv() {
@@ -129,6 +133,7 @@ export const importera = (data) => iKo(async () => {
   // Namn och dolda filer som redan lagts till behålls.
   nytt.people = [...new Set([...nytt.people, ...nu.index.people])];
   nytt.ignored = [...new Set([...nytt.ignored, ...nu.index.ignored])];
+  nytt.shopping = slaIhopInkop(nu.index.shopping, nytt.shopping);
   const etag = await t.store.saveIndex(nytt, nu.etag);
   t.index = nytt; t.etag = etag; t.harIndex = true; t.farskt = true; t.saknas = false; t.inkorg = null;
   await sparaPaEnheten();
@@ -154,6 +159,39 @@ export const aterstallReserv = () => iKo(async () => {
   return nytt.items.length;
 });
 export async function kastaReserv() { await kv.taBort("reserv"); await lasReserv(); andrat("index"); }
+
+/* ---------- Inköpslistan ---------- */
+/** Listan som den ser ut här: molnets varor och det som väntar på att sparas. */
+export const inkopslista = (medBorttagna = false) => slaIhopInkop(t.index.shopping, t.vantande).filter((x) => medBorttagna || !x.deleted);
+
+let inkopstid = 0, inkopsjobb = null;
+/** Ändrar eller lägger till varor. Syns direkt, även utan nät, och skickas till OneDrive strax därefter. */
+export async function andraInkop(varor) {
+  t.vantande = slaIhopInkop(t.vantande, varor);
+  andrat("inkop");
+  await kv.spara("inkop", t.vantande).catch(() => {});
+  clearTimeout(inkopstid);
+  inkopstid = setTimeout(sparaInkop, 800); // flera snabba avbockningar blir ett sparande
+}
+/** Skickar det som väntar. Misslyckas det ligger ändringarna kvar på enheten till nästa försök. */
+export function sparaInkop() {
+  clearTimeout(inkopstid);
+  return (inkopsjobb ??= (async () => {
+    await null; // annars hinner jobbet bli klart innan det är tilldelat, och spärren släpper aldrig
+    try {
+      while (t.vantande.length) {
+        if (!t.store || !t.harIndex || t.utloggad) return false;
+        const skickat = t.vantande;
+        await andra((i) => { i.shopping = glomGamla(slaIhopInkop(i.shopping, skickat)); });
+        const tider = new Map(skickat.map((x) => [x.id, x.updatedAt]));
+        t.vantande = t.vantande.filter((x) => tider.get(x.id) !== x.updatedAt);
+        await kv.spara("inkop", t.vantande).catch(() => {});
+        andrat("inkop");
+      }
+      return true;
+    } catch { andrat("inkop"); return false; } finally { inkopsjobb = null; }
+  })());
+}
 
 let inkorgslasning = null;
 /** Läser fillistan. Filer som väntar i utkast räknas inte som nya. */

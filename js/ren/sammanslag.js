@@ -1,5 +1,6 @@
 // Sammanslagning när indexet ändrats av någon annan. Ren modul utan DOM.
 import { sokvagsnyckel } from "./sokvag.js";
+import { slaIhopInkop } from "./inkop.js";
 
 const senare = (a, b) => (Date.parse(a?.updatedAt) || 0) > (Date.parse(b?.updatedAt) || 0);
 
@@ -31,6 +32,7 @@ export function slaIhopIndex(server, lokalt, bas = null) {
     updatedAt: senare(lokalt, server) ? lokalt.updatedAt : server.updatedAt,
     people: slaIhopLista(server.people ?? [], lokalt.people ?? [], bas?.people),
     ignored: slaIhopLista(server.ignored ?? [], lokalt.ignored ?? [], bas?.ignored, sokvagsnyckel),
+    shopping: slaIhopInkop(server.shopping, lokalt.shopping),
     items,
   };
 }

@@ -157,7 +157,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
 /* Meny, meddelanden och dialoger */
 #meny { position: fixed; z-index: 8; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr 76px 1fr 1fr; align-items: center; height: calc(var(--meny) + var(--under)); padding: 0 4px var(--under); background: var(--yta); border-top: 1px solid var(--linje); }
 #meny a { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; height: 100%; min-height: 48px; color: var(--svag); text-decoration: none; font-size: .76rem; }
-#meny[data-aktiv="start"] [data-sida="start"], #meny[data-aktiv="inkorg"] [data-sida="inkorg"], #meny[data-aktiv="utkast"] [data-sida="utkast"], #meny[data-aktiv="installningar"] [data-sida="installningar"] { color: var(--lank); font-weight: 700; }
+#meny[data-aktiv="start"] [data-sida="start"], #meny[data-aktiv="inkorg"] [data-sida="inkorg"], #meny[data-aktiv="inkop"] [data-sida="inkop"], #meny[data-aktiv="utkast"] [data-sida="installningar"], #meny[data-aktiv="installningar"] [data-sida="installningar"] { color: var(--lank); font-weight: 700; }
 #laggtill { justify-self: center; width: 64px; height: 64px; margin-top: -26px; border: 4px solid var(--bg); border-radius: 50%; background: var(--accent); color: var(--accent-text); display: grid; place-items: center; box-shadow: var(--skugga); padding: 0; } #laggtill .ikon { width: 30px; height: 30px; stroke-width: 2.2; }
 .bricka { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--accent); color: var(--accent-text); font-size: .72rem; line-height: 19px; text-align: center; }
 .band { display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--accent-svag); font-size: .93rem; } .band span { flex: 1; min-width: 0; } .band .knapp span { flex: none; } .band.fel { background: var(--fel-yta); }
@@ -184,3 +184,11 @@ dialog { border: 0; padding: 0; background: var(--bg); color: var(--text); width
   .kategorier { flex-wrap: wrap; }
 }
 @media print { #meny, .sidhuvud, .sparrad, .toast, #banderoll, .knapprad, .postfot { display: none !important; } body { padding: 0; background: #fff; } }
+
+/* Inköpslistan */
+.vara { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vara .kryss { flex: 1; min-width: 0; min-height: 52px; } .vara .kryss span, .varuval .kryss span { min-width: 0; overflow-wrap: anywhere; } .vara .ikonknapp { color: var(--svag); flex: none; }
+.vara .kryss input, .varuval .kryss input { flex: none; width: 24px; height: 24px; }
+.klara .kryss span { text-decoration: line-through; color: var(--svag); } .klara > .knapp { margin: 8px 0; }
+.allt { margin-top: 16px; text-align: center; }
+.knapp.bred { margin-top: 14px; width: 100%; justify-content: center; }

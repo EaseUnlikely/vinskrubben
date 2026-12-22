@@ -44,7 +44,7 @@ export function visaInkorg() {
     if (!t.inkorg) return;
     const dolda = t.index.ignored;
     kropp.replaceChildren(
-      t.inkorg.length ? h("ul.lista.filista", t.inkorg.slice(0, visat).map(rad)) : tomruta("bock", "Inkorgen är tom", "Lägg filer i appens mapp i OneDrive, Appar/Vinskrubben, så dyker de upp här."),
+      t.inkorg.length ? h("ul.lista.filista", t.inkorg.slice(0, visat).map(rad)) : tomruta("bock", "Inkorgen är tom", "Lägg filer i appens mapp i OneDrive, Apps/Vinskrubben, så dyker de upp här."),
       ...(t.inkorg.length > visat ? [knapp(`Visa fler (${t.inkorg.length - visat} kvar)`, () => { visat += 60; rita(); })] : []),
       ...(dolda.length ? [h("details.ruta", h("summary", h("h2", `Dolda filer (${dolda.length})`)), h("ul.lista", dolda.map((s) => h("li.filrad", h("div", h("strong", filnamn(s)), h("small", mappnamn(s))), knapp("Visa igen", () => kor(() => andra((i) => { i.ignored = i.ignored.filter((x) => x !== s); })), { klass: "liten" })))))] : []));
   }
@@ -77,6 +77,8 @@ export async function visaUtkast() {
 
 /* ---------- Inställningar ---------- */
 export function visaInstallningar({ konto, loggaUt, loggaIn }) {
+  let utkast = 0;
+  allaUtkast().then((a) => { utkast = a.length; if (utkast) rita(); }).catch(() => {});
   const el = h("section");
   async function rita() {
     const borttagna = t.index.items.filter((p) => p.deleted).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -94,7 +96,8 @@ export function visaInstallningar({ konto, loggaUt, loggaIn }) {
       } catch (e) { meddela(e.message, { fel: true }); }
     } });
     const nya = [
-      sidhuvud("Inställningar"),
+      sidhuvud("Mer"),
+      h("a.knapp.bred", { href: lank("utkast") }, ikon("utkast"), h("span", utkast ? `Utkast (${utkast})` : "Utkast")),
       h("section.ruta", h("h2", "Vilka sätter betyg?"),
         t.index.people.length > 0 && h("ul.lista", t.index.people.map((n) => h("li.filrad.rak", h("strong", n), anvant(n) ? h("small", "Har satt betyg") : ikonknapp("kryss", `Ta bort ${n}`, () => kor(() => andra((i) => { i.people = i.people.filter((x) => x !== n); })))))),
         h("form.inrad", { onsubmit: async (e) => {
@@ -128,7 +131,7 @@ export function visaInstallningar({ konto, loggaUt, loggaIn }) {
     if (skrivet) namn.value = skrivet;
   }
   rita();
-  return { titel: "Inställningar", el, vid: (vad) => { if (vad === "index" || vad === "inloggning") rita(); } };
+  return { titel: "Mer", el, vid: (vad) => { if (vad === "index" || vad === "inloggning") rita(); } };
 }
 
 async function kollaAtkomst() {

@@ -1,5 +1,6 @@
 // Datamodellen för indexet. Ren modul utan DOM.
 import { filtyp, arGiltigSokvag, sokvagsnyckel, arSkrapfil, arHeic } from "./sokvag.js";
+import { normaliseraInkop } from "./inkop.js";
 
 export const VERSION = 1;
 export const KATEGORIER = {
@@ -14,7 +15,7 @@ export const VINFALT = ["producer", "country", "region", "grapes", "vintage", "p
 
 export const harVinfalt = (kategori) => kategori === "vin" || kategori === "whisky";
 export const tomtVin = () => Object.fromEntries(VINFALT.map((f) => [f, ""]));
-export const tomtIndex = (nu = new Date().toISOString()) => ({ version: VERSION, updatedAt: nu, people: [], ignored: [], items: [] });
+export const tomtIndex = (nu = new Date().toISOString()) => ({ version: VERSION, updatedAt: nu, people: [], ignored: [], shopping: [], items: [] });
 export const arTomt = (index) => !index?.items?.length;
 
 const str = (v) => (typeof v === "string" ? v : v == null ? "" : String(v));
@@ -69,7 +70,7 @@ export function normaliseraIndex(data) {
   return {
     ...data, version: VERSION, updatedAt: str(data.updatedAt),
     people: unika(strangar(data.people).map((n) => n.trim())),
-    ignored: unika(strangar(data.ignored)), items: [...sedda.values()],
+    ignored: unika(strangar(data.ignored)), shopping: normaliseraInkop(data.shopping), items: [...sedda.values()],
   };
 }
 

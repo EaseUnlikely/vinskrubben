@@ -268,12 +268,13 @@ function formular(u, { fokus = null } = {}) {
     textfalt("tags", "Taggar, skilda med komma", { autocapitalize: "off", vid: ritaTaggar }), taggforslag,
     !(ny && u.sort === "lank") && lankdel,
     t.index.people.length > 0 && h("fieldset.falt", h("legend", "Betyg"), t.index.people.map((n) => stjarnor(n, f.ratings[n], (v) => { if (v) f.ratings[n] = v; else delete f.ratings[n]; andrad(); }))),
-    kryss("favorite", "Favorit"), kryss("wantToTry", "Vill prova"), !ny && kryss("needsReview", "Behöver kollas"));
+    kryss("favorite", "Favorit"), !ny && kryss("wantToTry", "Att testa"), !ny && kryss("needsReview", "Behöver kollas"));
   const el = h("form.formular", { novalidate: true, onsubmit: (e) => { e.preventDefault(); spara(); } },
     sidhuvud(ny ? "Lägg till" : "Ändra", ikonknapp("papperskorg", ny ? "Kasta utkastet" : "Kasta ändringarna", kasta)),
     ny && u.sort === "lank" && [h("p.svag", "Appen kan inte läsa andra webbplatser. Skriv en titel, och klistra gärna in texten eller lägg till en skärmdump så går den att söka på."), lankdel],
     filruta, lasruta,
     textfalt("title", "Titel", { enterkeyhint: "done", maxlength: "200" }),
+    ny && kryss("wantToTry", "Att testa: jag har inte provat det än"),
     kategorival, h("div.falt", { hidden: !f.category }, h("label", { for: "falt-under" }, "Underkategori"), under), vinruta,
     textfalt("text", "Text", { rows: 5, placeholder: ny && u.sort === "lank" ? "Klistra in receptet eller texten här" : "" }, "textarea"),
     mer, felruta, h("div.sparrad", sparaknapp));

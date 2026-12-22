@@ -17,7 +17,7 @@ export function kort(p) {
         p.needsReview && h("span.kollas", "Behöver kollas"),
         snitt > 0 && h("span.snitt", { "aria-label": `Betyg ${betygstext(snitt)} av 5` }, ikon("stjarna", "fylld"), betygstext(snitt)),
         p.wine?.vintage && h("span", p.wine.vintage),
-        p.wantToTry && h("span", { title: "Vill prova", role: "img", "aria-label": "Vill prova" }, ikon("bokmarke", "fylld")),
+        p.wantToTry && h("span", { title: "Att testa", role: "img", "aria-label": "Att testa" }, ikon("bokmarke", "fylld")),
         p.favorite && h("span", { title: "Favorit", role: "img", "aria-label": "Favorit" }, ikon("hjarta", "fylld")))));
 }
 

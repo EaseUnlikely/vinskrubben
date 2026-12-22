@@ -44,10 +44,15 @@ export function uppdatera({ hoppa = false } = {}) {
   const poster = t.index.items;
   const fokus = document.activeElement?.closest?.(".kategorier") ? [...kategorier.children].indexOf(document.activeElement) : -1;
   const rakna = {};
+  let attTesta = 0;
+  for (const p of poster) if (!p.deleted) attTesta += p.wantToTry;
   for (const p of poster) if (!p.deleted) rakna[p.category] = (rakna[p.category] ?? 0) + 1;
   const x = kategorier.scrollLeft;
+  const testchip = chip("Att testa", val.villProva, () => satt({ villProva: !val.villProva }), ikon("bokmarke"));
+  if (attTesta) testchip.append(h("span.tal", String(attTesta)));
   kategorier.replaceChildren(
-    chip("Allt", !val.kategori, () => satt({ kategori: "", underkategori: "" })),
+    chip("Allt", !val.kategori && !val.villProva, () => satt({ kategori: "", underkategori: "", villProva: false })),
+    testchip,
     ...Object.entries(KATEGORIER).map(([k, v]) => {
       const c = chip(v.namn, val.kategori === k, () => satt({ kategori: val.kategori === k ? "" : k, underkategori: "" }), ikon(k));
       if (rakna[k]) c.append(h("span.tal", String(rakna[k])));
@@ -58,7 +63,7 @@ export function uppdatera({ hoppa = false } = {}) {
 
   const aktiva = [
     val.underkategori && [val.underkategori, { underkategori: "" }], val.tagg && [`#${val.tagg}`, { tagg: "" }], val.favorit && ["Favoriter", { favorit: false }],
-    val.villProva && ["Vill prova", { villProva: false }], val.minBetyg > 0 && [`Minst ${val.minBetyg} ★`, { minBetyg: 0 }], val.kontroll && ["Behöver kollas", { kontroll: false }],
+    val.minBetyg > 0 && [`Minst ${val.minBetyg} ★`, { minBetyg: 0 }], val.kontroll && ["Behöver kollas", { kontroll: false }],
   ].filter(Boolean);
   verktyg.replaceChildren(
     h("div.chips", knapp(aktiva.length ? `Filter (${aktiva.length})` : "Filter", oppnaFilter, { ikon: "filter", klass: "liten" }),
@@ -71,7 +76,7 @@ export function uppdatera({ hoppa = false } = {}) {
   slapp(lista);
   lista.replaceChildren();
   visade = 0;
-  const filtrerat = val.fraga.trim() || val.kategori || aktiva.length;
+  const filtrerat = val.fraga.trim() || val.kategori || val.villProva || aktiva.length;
   antal.textContent = traffar.length && filtrerat ? `${traffar.length} ${traffar.length === 1 ? "träff" : "träffar"}` : "";
   lista.classList.toggle("tom", !traffar.length);
   if (!traffar.length) lista.append(tomt(filtrerat));
@@ -89,6 +94,7 @@ function tomt(filtrerat) {
   if (!t.index.items.some((p) => !p.deleted)) {
     return tomruta("vin", "Skrubben är tom", arTomt(t.index) ? "Lägg till din första post med plusknappen. Har du ett startindex kan du importera det i inställningarna." : "Lägg till en post med plusknappen.", arTomt(t.index) && knapp("Inställningar", () => ga("installningar")));
   }
+  if (val.villProva && !t.index.items.some((p) => !p.deleted && p.wantToTry)) return tomruta("bokmarke", "Inget att testa än", "Hittar du något du vill prova? Lägg till det med plusknappen och kryssa i Att testa. Du kan också öppna en post och trycka på Att testa.", knapp("Visa allt", () => { valjUrval({}); uppdatera({ hoppa: true }); }));
   return tomruta("sok", "Inget hittades", filtrerat ? "Prova färre ord eller ta bort ett filter." : "", knapp("Rensa sökningen", () => { valjUrval({}); uppdatera({ hoppa: true }); }));
 }
 
@@ -122,7 +128,7 @@ function oppnaFilter() {
       rakna();
       return [
         h("label", { for: "f-kat" }, "Kategori"), kat, h("label", { for: "f-under" }, "Underkategori"), under, h("label", { for: "f-tagg" }, "Tagg"), tagg, h("label", { for: "f-betyg" }, "Lägsta betyg"), betyg,
-        kryss("favorit", "Bara favoriter"), kryss("villProva", "Bara sådant vi vill prova"), (osakra || n.kontroll) && kryss("kontroll", "Bara det som behöver kollas"),
+        kryss("favorit", "Bara favoriter"), kryss("villProva", "Bara Att testa"), (osakra || n.kontroll) && kryss("kontroll", "Bara det som behöver kollas"),
         h("div.knapprad", knapp("Rensa", () => stang({ ...TOMT, fraga: val.fraga, sortering: val.sortering })), h("button.knapp.primar", { onclick: () => stang(n) }, i)),
       ];
     },
